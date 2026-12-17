@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3E4FE0">
-<title>ระบบเบิกวัสดุและยืม-คืนอุปกรณ์ · กลุ่มสื่อสารองค์กร</title>
-<link rel="icon" id="favicon" href="https://i.ibb.co/WWKQgTbK/logo.png">
+<title>ระบบเบิกสื่อสิ่งพิมพ์และอุปกรณ์ · กลุ่มสื่อสารองค์กร</title>
+<link rel="icon" id="favicon">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Prompt:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script>
+  /*BRAND_INLINE*/
   /* ===== ตั้งค่าสำหรับเปิดจาก GitHub Pages =====
      ใส่ URL ของ Web App (ลงท้ายด้วย /exec) ที่ได้จากการ Deploy Google Apps Script
      ถ้าเปิดหน้าเว็บผ่าน Apps Script โดยตรง ไม่ต้องใส่ */
@@ -60,6 +61,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 [data-theme="dark"] body::before{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px)}
 img{max-width:100%;display:block}
 button,input,select,textarea{font:inherit;color:inherit}
+img.js-logo:not([src]),img.js-char:not([src]){visibility:hidden}
 button{cursor:pointer;border:0;background:none;padding:0}
 a{color:var(--brand)}
 [hidden]{display:none!important}
@@ -299,7 +301,7 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 .empty b{color:var(--ink);font-size:17px}
 
 /* ---------- Cart ---------- */
-.cart-col{position:sticky;top:calc(var(--topbar) + 14px);display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - var(--topbar) - 28px)}
+.cart-col{position:sticky;top:var(--cart-top,calc(var(--topbar) + 14px));display:flex;flex-direction:column;gap:16px}
 .cart{display:flex;flex-direction:column;min-height:0;border-radius:26px;background:var(--surface);box-shadow:var(--sh);overflow:hidden}
 .cart-head{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;background:linear-gradient(180deg,var(--brand-soft),transparent)}
 .cart-head .c-ic{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 10px 20px -10px var(--brand)}
@@ -308,7 +310,7 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 .scanbar{display:flex;gap:8px;margin:0 16px 10px}
 .scanbar .search input{height:44px;border-radius:14px;font-size:14px;padding-right:12px}
 .scanbar .btn{--bh:44px;padding:0 13px}
-.cart-lines{flex:1;overflow-y:auto;padding:4px 12px 8px;min-height:120px;overscroll-behavior:contain}
+.cart-lines{padding:4px 12px 8px;min-height:120px}
 .line{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px 6px;border-radius:16px;animation:slideIn .35s var(--ease) both;transition:background .2s}
 .line+.line{border-top:1px dashed var(--line)}
 .line:hover{background:var(--surface-2)}
@@ -341,6 +343,7 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 .feed-row .f-t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed-row .f-t span{color:var(--muted);font-size:12px}
 .cart-backdrop{display:none}
+.cart-close{display:none}
 
 /* ---------- Borrowed ---------- */
 .borrowed{padding:28px clamp(14px,3vw,32px) 0;max-width:1560px;margin:0 auto}
@@ -448,7 +451,22 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 /* Quick view */
 .qv{display:grid;grid-template-columns:1.05fr 1fr;gap:0}
 .qv-img{position:relative;background:var(--surface-3);min-height:340px}
-.qv-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qv-img{overflow:hidden;cursor:zoom-in}
+.qv-img .qv-bg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(22px) saturate(1.1);opacity:.55;transform:scale(1.05)}
+.qv-img img.qv-main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px}
+.qv-full{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:99px;background:rgba(20,24,60,.72);color:#fff;font-size:12.5px;font-weight:600;backdrop-filter:blur(6px);pointer-events:none}
+.qv-full svg{width:15px;height:15px}
+.lb{position:fixed;inset:0;z-index:480;display:flex;flex-direction:column;background:rgba(8,10,28,.92);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s}
+.lb.in{opacity:1}
+.lb-top{display:flex;align-items:center;gap:12px;padding:12px 14px calc(12px);color:#fff}
+.lb-top b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-top .icon-btn{background:rgba(255,255,255,.14);color:#fff;width:44px;height:44px;border-radius:50%}
+.lb-stage{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:0 12px 16px;touch-action:pan-x pan-y pinch-zoom}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;cursor:zoom-in;transition:transform .25s var(--ease);user-select:none}
+.lb-stage:not(.zoomed) img{max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}
+.lb-stage.zoomed{place-items:start}
+.lb-stage.zoomed img{max-width:none;max-height:none;cursor:zoom-out}
+.lb-hint{text-align:center;color:rgba(255,255,255,.6);font-size:12px;padding:0 0 calc(10px + env(safe-area-inset-bottom))}
 .qv-info{padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px}
 .qv-info h3{margin:0;font-family:var(--display);font-size:24px;font-weight:700;line-height:1.25}
 .qv-stock{display:flex;align-items:baseline;gap:8px}
@@ -658,6 +676,10 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 .rq-line img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:var(--surface-3)}
 .rq-line .qedit{display:flex;gap:6px;align-items:center}
 .rq-line .qedit input{width:74px;height:34px;border-radius:10px;text-align:center;font-family:var(--mono)}
+.rq-cx{display:flex;gap:10px;align-items:flex-start;margin:8px 0 4px;padding:10px 14px;border-radius:14px;background:var(--danger-soft);color:var(--ink);font-size:13px}
+.rq-cx>svg{flex:none;width:18px;height:18px;color:var(--danger);margin-top:2px}
+.rq-cx span{color:var(--ink-2)}
+.rq-cx p{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
 .rq-meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px;font-size:13px;padding:12px 0 4px}
 .rq-meta span{color:var(--muted)}
 .rq-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-top:8px}
@@ -691,6 +713,15 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 .qr-prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
 .qr-prev .qlabel{border-style:solid;border-color:var(--line);border-radius:16px;background:#fff;animation:rise .35s var(--ease) both}
 .qr-prev .qlabel{color:#1C2040}
+.qr-prev{padding-top:6px}
+.qpick{position:relative;cursor:pointer;user-select:none;transition:box-shadow .2s,opacity .2s,filter .2s,transform .15s}
+.qpick:not(.on){opacity:.5;filter:grayscale(1)}
+.qpick:hover{transform:translateY(-2px)}
+.qpick.on{box-shadow:0 0 0 2.5px var(--brand),0 10px 22px -14px var(--brand)}
+.qpick:focus-visible{outline:3px solid var(--brand-3);outline-offset:2px}
+.qcheck{position:absolute;right:-9px;top:-9px;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;color:transparent;box-shadow:inset 0 0 0 2px #B9BDD0,0 4px 10px -4px rgba(10,16,80,.35);transition:background .18s,color .18s,box-shadow .18s,transform .18s var(--ease)}
+.qcheck svg{width:18px;height:18px}
+.qpick.on .qcheck{background:var(--brand);color:#fff;box-shadow:0 0 0 3px #fff,0 6px 14px -6px var(--brand);transform:scale(1.05)}
 
 /* setup */
 .setup{max-width:560px;margin:60px auto;padding:30px;border-radius:28px;background:var(--surface);box-shadow:var(--sh-lg);text-align:center}
@@ -733,9 +764,11 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
   body.cart-open .cart-col{transform:none}
   body.cart-open .cart-backdrop{display:block;position:fixed;inset:0;z-index:110;background:rgba(14,17,40,.45);backdrop-filter:blur(3px);animation:fadeIn .25s}
   .cart-pill{display:inline-flex}
-  .cart-close{display:inline-grid!important}
+  .cart-lines{flex:1;overflow-y:auto;overscroll-behavior:contain}
+  .cart-close{display:inline-grid!important;width:42px;height:42px;border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 6px 14px -8px rgba(10,16,80,.4)}
+  .cart-close svg{width:22px;height:22px}
+  .cart-close:active{transform:scale(.92)}
 }
-.cart-close{display:none!important}
 @media (max-width:1080px){
   .hero-inner{grid-template-columns:1fr}
   .hero-visual{display:none}
@@ -764,7 +797,7 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
   .card{border-radius:18px}
   .card .body{padding:10px 11px 11px}
   .card h3{font-size:14px}
-  .card .zoom{display:none}
+  .card .zoom{opacity:1;transform:none;width:32px;height:32px;right:8px;top:8px}
   .add-btn,.stepper{height:40px}
   .cart-col{top:auto;left:0;width:100%;height:min(88dvh,760px);padding:0;transform:translateY(102%)}
   .cart-col .cart{border-radius:28px 28px 0 0}
@@ -852,12 +885,12 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 
 <header class="topbar" id="topbar">
   <a class="brand" href="#top" data-act="home">
-    <img class="js-logo" src="https://i.ibb.co/WWKQgTbK/logo.png" alt="โลโก้กรมคุมประพฤติ" referrerpolicy="no-referrer">
-    <span><b>กลุ่มสื่อสารองค์กร</b><small>ระบบเบิกวัสดุ · ยืม-คืนอุปกรณ์</small></span>
+    <img class="js-logo" alt="โลโก้กรมคุมประพฤติ" referrerpolicy="no-referrer">
+    <span><b>กลุ่มสื่อสารองค์กร</b><small>ระบบเบิกสื่อสิ่งพิมพ์และอุปกรณ์</small></span>
   </a>
   <nav class="nav" aria-label="เมนูหลัก">
     <button class="on" data-act="nav" data-to="home"><i data-lucide="layout-grid"></i>หน้าแรก</button>
-    <button data-act="nav" data-to="material"><i data-lucide="package"></i>เบิกวัสดุ</button>
+    <button data-act="nav" data-to="material"><i data-lucide="package"></i>เบิกสื่อสิ่งพิมพ์</button>
     <button data-act="nav" data-to="equipment"><i data-lucide="camera"></i>ยืมอุปกรณ์</button>
     <button data-act="nav" data-to="borrowed"><i data-lucide="hand-helping"></i>กำลังถูกยืม</button>
   </nav>
@@ -885,10 +918,10 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
         <div class="hero-inner">
           <div class="hero-copy">
             <div class="hero-chip"><span class="clock-ic"><i data-lucide="clock-3"></i></span><b id="heroClock">--:--</b><span>·</span><span id="heroGreet">สวัสดี</span></div>
-            <h1><span class="h1-top">ระบบเบิกวัสดุและยืม-คืนอุปกรณ์</span><br><span class="hl">กลุ่มสื่อสารองค์กร<svg viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18 C 50 4, 90 28, 140 15 S 230 4, 280 16 S 360 26, 396 12"/></svg></span></h1>
+            <h1><span class="h1-top">ระบบเบิกสื่อสิ่งพิมพ์และอุปกรณ์</span><br><span class="hl">กลุ่มสื่อสารองค์กร<svg viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18 C 50 4, 90 28, 140 15 S 230 4, 280 16 S 360 26, 396 12"/></svg></span></h1>
             <p class="lead">เลือกจากรูป หรือสแกน QR รวมหลายรายการไว้ในใบเบิกเดียว ระบบตัดสต๊อกและออกเลขที่ใบเบิกให้อัตโนมัติ</p>
             <div class="hero-cta">
-              <button class="btn btn-lg btn-white" data-act="goShop"><i data-lucide="shopping-basket"></i>เริ่มเบิกวัสดุ</button>
+              <button class="btn btn-lg btn-white" data-act="goShop"><i data-lucide="shopping-basket"></i>เริ่มเบิกสื่อสิ่งพิมพ์</button>
               <button class="btn btn-lg btn-glass" data-act="scan"><i data-lucide="scan-qr-code"></i>สแกน QR</button>
             </div>
             <div class="hero-trust">
@@ -902,10 +935,10 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
               <div class="o-ring"></div><div class="o-ring r2"></div>
               <div class="char-stage">
                 <div class="char-glow"></div>
-                <div class="char-disc"><img class="js-char" src="https://i.ibb.co/WWKQgTbK/logo.png" alt="" referrerpolicy="no-referrer"></div>
+                <div class="char-disc"><img class="js-char" alt="" referrerpolicy="no-referrer"></div>
                 <span class="char-bubble" id="charBubble">สวัสดีครับ 👋</span>
               </div>
-              <span class="o-chip c1"><span class="ic"><i data-lucide="package-open"></i></span>เบิกวัสดุ</span>
+              <span class="o-chip c1"><span class="ic"><i data-lucide="package-open"></i></span>เบิกสื่อสิ่งพิมพ์</span>
               <span class="o-chip c2"><span class="ic"><i data-lucide="scan-qr-code"></i></span>สแกน QR</span>
               <span class="o-chip c3"><span class="ic"><i data-lucide="bell-ring"></i></span>แจ้งใกล้หมด</span>
               <span class="o-chip c4"><span class="ic"><i data-lucide="camera"></i></span>ยืม-คืน</span>
@@ -920,23 +953,23 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
     </div>
 
     <section class="kpis" aria-label="สรุปภาพรวม">
-      <button class="kpi k1" data-act="nav" data-to="material"><span class="k-ic"><i data-lucide="boxes"></i></span><span><div class="k-num" data-count="0" id="kMat">0</div><div class="k-lbl">วัสดุพร้อมเบิก</div></span></button>
+      <button class="kpi k1" data-act="nav" data-to="material"><span class="k-ic"><i data-lucide="boxes"></i></span><span><div class="k-num" data-count="0" id="kMat">0</div><div class="k-lbl">สื่อสิ่งพิมพ์พร้อมเบิก</div></span></button>
       <button class="kpi k2" data-act="lowStock"><span class="k-ic"><i data-lucide="triangle-alert"></i></span><span><div class="k-num" id="kLow">0</div><div class="k-lbl">ใกล้หมด / หมดแล้ว</div></span></button>
       <button class="kpi k3" data-act="nav" data-to="borrowed"><span class="k-ic"><i data-lucide="hand-helping"></i></span><span><div class="k-num" id="kBorrow">0</div><div class="k-lbl">อุปกรณ์กำลังถูกยืม</div></span></button>
-      <button class="kpi k4" data-act="noop"><span class="k-ic"><i data-lucide="clipboard-check"></i></span><span><div class="k-num" id="kToday">0</div><div class="k-lbl">ใบเบิกวันนี้</div></span></button>
+      <button class="kpi k4" data-act="todayReq"><span class="k-ic"><i data-lucide="clipboard-check"></i></span><span><div class="k-num" id="kToday">0</div><div class="k-lbl">ใบเบิกวันนี้</div></span></button>
     </section>
 
     <section class="shop" id="shop">
       <div class="shop-main">
         <div class="sec-head">
           <div>
-            <span class="eyebrow"><i data-lucide="store"></i>คลังวัสดุ &amp; อุปกรณ์</span>
-            <h2 id="shopTitle">เลือกวัสดุที่ต้องการเบิก</h2>
+            <span class="eyebrow"><i data-lucide="store"></i>คลังสื่อสิ่งพิมพ์ &amp; อุปกรณ์</span>
+            <h2 id="shopTitle">เลือกสื่อสิ่งพิมพ์ที่ต้องการเบิก</h2>
             <p>แตะรูปเพื่อดูรายละเอียด · กด <b>+ เพิ่ม</b> เพื่อใส่ในใบเบิก · เพิ่มได้หลายรายการ</p>
           </div>
           <div class="seg" id="modeSeg" role="tablist">
             <span class="glider"></span>
-            <button class="on" data-act="mode" data-mode="วัสดุ" role="tab"><i data-lucide="package"></i>วัสดุ<span class="n" id="nMat">0</span></button>
+            <button class="on" data-act="mode" data-mode="วัสดุ" role="tab"><i data-lucide="package"></i>สื่อสิ่งพิมพ์<span class="n" id="nMat">0</span></button>
             <button data-act="mode" data-mode="อุปกรณ์" role="tab"><i data-lucide="camera"></i>อุปกรณ์<span class="n" id="nEq">0</span></button>
           </div>
         </div>
@@ -996,7 +1029,7 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 
     <footer class="foot">
       <div class="credit">
-        <div class="credit-org"><img class="js-logo" src="https://i.ibb.co/WWKQgTbK/logo.png" alt="" referrerpolicy="no-referrer"><span><b>ระบบเบิกวัสดุและยืม-คืนอุปกรณ์</b><small>กลุ่มสื่อสารองค์กร กรมคุมประพฤติ</small></span></div>
+        <div class="credit-org"><img class="js-logo" alt="" referrerpolicy="no-referrer"><span><b>ระบบเบิกสื่อสิ่งพิมพ์และอุปกรณ์</b><small>กลุ่มสื่อสารองค์กร กรมคุมประพฤติ</small></span></div>
         <div class="credit-devs">
           <span class="credit-label"><i data-lucide="code-xml"></i>พัฒนาโดย</span>
           <div class="dev"><span class="dev-av">ว</span><span><b>นายวรรัตน์ จันทร์เจริญ</b><small>นักวิชาการเผยแพร่ปฏิบัติการ</small></span></div>
@@ -1019,14 +1052,14 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
 <section class="admin" id="admin" hidden aria-label="ระบบผู้ดูแล">
   <aside class="adm-side">
     <div class="brand" style="padding:4px 8px 10px">
-      <img class="js-logo" src="https://i.ibb.co/WWKQgTbK/logo.png" alt="" referrerpolicy="no-referrer">
+      <img class="js-logo" alt="" referrerpolicy="no-referrer">
       <span><b>ระบบผู้ดูแล</b><small>INVENTORY ADMIN</small></span>
     </div>
     <div class="sect">ภาพรวม</div>
     <button class="adm-nav" data-act="admTab" data-tab="overview"><i data-lucide="layout-dashboard"></i>แดชบอร์ด</button>
     <div class="sect">คลังและรายการ</div>
     <button class="adm-nav" data-act="admTab" data-tab="items"><i data-lucide="boxes"></i>คลังพัสดุ<span class="cnt" id="cntItems">0</span></button>
-    <button class="adm-nav" data-act="admTab" data-tab="requests"><i data-lucide="file-text"></i>ใบเบิกวัสดุ<span class="cnt" id="cntReq">0</span></button>
+    <button class="adm-nav" data-act="admTab" data-tab="requests"><i data-lucide="file-text"></i>ใบเบิกสื่อสิ่งพิมพ์<span class="cnt" id="cntReq">0</span></button>
     <button class="adm-nav" data-act="admTab" data-tab="equipment"><i data-lucide="camera"></i>ยืม-คืนอุปกรณ์<span class="cnt" id="cntEq">0</span></button>
     <button class="adm-nav" data-act="admTab" data-tab="qr"><i data-lucide="qr-code"></i>พิมพ์ QR Code</button>
     <div class="sect">ระบบ</div>
@@ -1044,7 +1077,7 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
       <div style="flex:1;min-width:0"><h2 id="admTitle">แดชบอร์ด</h2><p id="admSub">ภาพรวมการเบิกและคลังพัสดุ</p></div>
       <button class="icon-btn" data-act="admRefresh" title="รีเฟรชข้อมูล"><i data-lucide="refresh-cw"></i></button>
       <button class="icon-btn" data-act="theme" title="สลับโหมดสว่าง/มืด"><i data-lucide="moon-star"></i></button>
-      <button class="btn btn-ghost btn-sm" data-act="closeAdmin"><i data-lucide="store"></i><span class="lbl">หน้าเบิกวัสดุ</span></button>
+      <button class="btn btn-ghost btn-sm" data-act="closeAdmin"><i data-lucide="store"></i><span class="lbl">หน้าเบิกสื่อสิ่งพิมพ์</span></button>
     </div>
     <div class="adm-mtabs" id="admMTabs">
       <button class="chip" data-act="admTab" data-tab="overview">แดชบอร์ด</button>
@@ -1074,6 +1107,8 @@ i[data-lucide]{display:inline-block;width:1.15em;height:1.15em;flex:none}
  * Constants & state
  * ========================================================= */
 var TYPE_MAT = 'วัสดุ', TYPE_EQ = 'อุปกรณ์';
+/* ค่าประเภทในชีตยังเป็น 'วัสดุ' เหมือนเดิม แต่แสดงผลเป็น 'สื่อสิ่งพิมพ์' */
+function typeLabel(t) { return t === TYPE_EQ ? 'อุปกรณ์' : 'สื่อสิ่งพิมพ์'; }
 var LOC_PRESETS = ['ห้องเก็บกลุ่ม PR ชั้น 3', '(หน้าห้อง) กลุ่ม PR ชั้น 3', 'ห้องเก็บกลุ่ม PR ชั้น 4-1'];
 var UNIT_PRESETS = ['ชิ้น', 'แผ่น', 'เล่ม', 'กล่อง', 'ม้วน', 'ชุด', 'อัน', 'ด้าม', 'รีม', 'แพ็ค', 'ขวด', 'ตัว', 'เครื่อง', 'ใบ', 'ผืน'];
 var TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -1088,6 +1123,7 @@ var LS = {
 
 var S = {
   brand: (function () { try { return JSON.parse(localStorage.getItem('mkp_brand') || 'null') || { logo: '', character: '' }; } catch (e) { return { logo: '', character: '' }; } })(),
+  brandKnown: (function () { try { return !!localStorage.getItem('mkp_brand'); } catch (e) { return false; } })(),
   items: [], officers: [], active: [], recent: [], departments: [], stats: {}, appUrl: '', loaded: false, loadError: null,
   cart: LS.get('mkp_cart', []), mode: TYPE_MAT, cat: 'all', q: '', sort: LS.get('mkp_sort', 'name'), view: LS.get('mkp_view', 'grid'),
   auth: LS.get('mkp_auth', null), adm: null, admTab: 'overview', admState: {}
@@ -1493,15 +1529,69 @@ function countUp(el, to) {
     if (p < 1) requestAnimationFrame(step);
   })(t0);
 }
-var actx = null;
+var actx = null, scanBuf = null, scanOut = null;
+function audioCtx() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended' && actx.resume) actx.resume();
+  return actx;
+}
+/* เสียงดังขึ้น: ขยายสัญญาณแล้วผ่านตัวจำกัดเสียง (กันเสียงแตก) */
+function scanOutput() {
+  if (scanOut) return scanOut;
+  var c = audioCtx(), g = c.createGain(), lim = c.createDynamicsCompressor();
+  g.gain.value = 2.4;
+  lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .05;
+  g.connect(lim); lim.connect(c.destination);
+  return (scanOut = g);
+}
+/* ปลดล็อกเสียงตั้งแต่แตะหน้าจอครั้งแรก (iOS/Android ต้องมีการแตะก่อนจึงเล่นเสียงได้) */
+['pointerdown', 'keydown'].forEach(function (ev) {
+  document.addEventListener(ev, function unlock() { try { audioCtx(); decodeScanSound(); } catch (e) {} document.removeEventListener(ev, unlock, true); }, true);
+});
+var scanSnd = null;
+function loadScanSound(id) {
+  if (!id) return;
+  var c = LS.get('mkp_snd', null);
+  if (c && c.id === id && c.data) { scanSnd = c; decodeScanSound(); return; }
+  if (loadScanSound.busy) return;
+  loadScanSound.busy = true;
+  API.call('scanSound').then(function (r) {
+    if (!r || !r.data) return;
+    scanSnd = { id: r.id, data: r.data };
+    try { LS.set('mkp_snd', scanSnd); } catch (e) {}
+    decodeScanSound();
+  }).catch(function () {}).then(function () { loadScanSound.busy = false; });
+}
+function decodeScanSound() {
+  if (scanBuf || !scanSnd || !actx || decodeScanSound.busy) return;
+  try {
+    var b64 = scanSnd.data.slice(scanSnd.data.indexOf(',') + 1), bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    decodeScanSound.busy = true;
+    var done = function (buf) { scanBuf = buf; decodeScanSound.busy = false; };
+    var fail = function () { decodeScanSound.busy = false; scanSnd = null; };
+    var pr = actx.decodeAudioData(u.buffer, done, fail);
+    if (pr && pr.catch) pr.catch(fail);
+  } catch (e) { decodeScanSound.busy = false; }
+}
 function beep(ok) {
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
-    o.type = ok ? 'sine' : 'square'; o.frequency.setValueAtTime(ok ? 1046 : 196, t);
-    if (ok) o.frequency.setValueAtTime(1568, t + .07);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(ok ? .16 : .08, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (ok ? .18 : .3));
-    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .32);
+    var c = audioCtx(), t = c.currentTime;
+    if (ok) {
+      if (scanBuf) { var src = c.createBufferSource(); src.buffer = scanBuf; src.connect(scanOutput()); src.start(t); return; }
+      decodeScanSound();
+      // เสียงสำรอง: "ปี๊บ" แบบเครื่องสแกนบาร์โค้ดในร้านค้า
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(2750, t);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .004);
+      g.gain.setValueAtTime(.32, t + .085); g.gain.exponentialRampToValueAtTime(.0001, t + .11);
+      o.connect(g); g.connect(scanOutput()); o.start(t); o.stop(t + .12);
+      return;
+    }
+    var o2 = c.createOscillator(), g2 = c.createGain();
+    o2.type = 'square'; o2.frequency.setValueAtTime(196, t);
+    g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(.08, t + .01); g2.gain.exponentialRampToValueAtTime(.0001, t + .3);
+    o2.connect(g2); g2.connect(c.destination); o2.start(t); o2.stop(t + .32);
   } catch (e) {}
 }
 function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 30); } catch (e) {} }
@@ -1545,6 +1635,29 @@ function validLoc(v) {
 var DEFAULT_LOGO = 'https://i.ibb.co/WWKQgTbK/logo.png';
 function driveSrc(id, w, alt) { return alt ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w : 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w; }
 var brandImgs = {}, brandLoading = {};
+/* รูปที่ฝังมากับหน้าเว็บ (เปิดผ่าน Apps Script) ใช้ได้ทันทีโดยไม่ต้องรอโหลด */
+(function () {
+  var bi = window.BRAND_INLINE;
+  if (!bi || !bi.brand) return;
+  S.brand = { logo: bi.brand.logo || '', character: bi.brand.character || '' };
+  S.brandKnown = true;
+  LS.set('mkp_brand', S.brand);
+  storeBrandImages(bi.images);
+})();
+function storeBrandImages(imgs) {
+  if (!imgs) return;
+  ['logo', 'character'].forEach(function (k) {
+    var x = imgs[k];
+    if (!x || !x.id || !x.data) return;
+    brandImgs[k] = { id: x.id, data: x.data };
+    try { LS.set('mkp_bimg_' + k, brandImgs[k]); } catch (e) {}
+  });
+}
+function brandHave() {
+  var o = {};
+  ['logo', 'character'].forEach(function (k) { var id = S.brand && S.brand[k]; if (id && brandCached(k)) o[k] = id; });
+  return o;
+}
 function brandCached(kind) {
   var id = S.brand && S.brand[kind];
   if (!id) return '';
@@ -1575,7 +1688,9 @@ function loadBrandImage(kind) {
 }
 function setBrandImg(img, kind) {
   var id = S.brand && S.brand[kind];
-  var want = id ? brandCached(kind) : DEFAULT_LOGO;
+  // ยังไม่รู้ว่าตั้งค่ารูปไว้หรือไม่ (เปิดครั้งแรก) → รอข้อมูลจากเซิร์ฟเวอร์ ไม่แสดงรูปเริ่มต้นก่อน
+  var want = id ? brandCached(kind) : (S.brandKnown ? DEFAULT_LOGO : '');
+  if (!id && !S.brandKnown) return;
   if (!want) { loadBrandImage(kind); if (!img.getAttribute('src')) img.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; return; }
   if (img.dataset.want === want) return;
   img.dataset.want = want;
@@ -1584,6 +1699,7 @@ function setBrandImg(img, kind) {
 }
 function setBrand(b) {
   S.brand = b || { logo: '', character: '' };
+  S.brandKnown = true;
   LS.set('mkp_brand', S.brand);
   applyBrand();
 }
@@ -1592,7 +1708,7 @@ function applyBrand() {
   var hasChar = !!(S.brand && S.brand.character);
   $$('.js-char').forEach(function (i) { setBrandImg(i, hasChar ? 'character' : 'logo'); });
   $$('.char-disc').forEach(function (d) { d.classList.toggle('no-char', !hasChar); });
-  var fav = $('#favicon'), u = S.brand && S.brand.logo ? brandCached('logo') : DEFAULT_LOGO;
+  var fav = $('#favicon'), u = S.brand && S.brand.logo ? brandCached('logo') : (S.brandKnown ? DEFAULT_LOGO : '');
   if (fav && u) fav.href = u;
 }
 var BUBBLES = ['สวัสดีครับ 👋', 'สแกน QR ได้เลย', 'เบิกหลายรายการในใบเดียว', 'พิมพ์ใบเบิกได้ทันที', 'ยินดีให้บริการครับ'];
@@ -1630,7 +1746,9 @@ var ART_OK = '<svg class="art" viewBox="0 0 160 160" fill="none"><circle cx="80"
  * Data loading
  * ========================================================= */
 function loadData(silent) {
-  return API.call('bootstrap').then(function (d) {
+  return API.call('bootstrap', { have: brandHave() }).then(function (d) {
+    storeBrandImages(d.brandImages);
+    if (d.scanSoundId !== undefined) loadScanSound(d.scanSoundId);
     S.items = d.items || []; S.officers = d.officers || []; S.active = d.active || []; S.recent = d.recent || [];
     S.departments = d.departments || []; S.stats = d.stats || {}; S.appUrl = d.appUrl || '';
     if (d.brand) { setBrand(d.brand); }
@@ -1679,7 +1797,7 @@ function renderModeSeg() {
   $('#nMat').textContent = S.items.filter(function (i) { return i.type === TYPE_MAT; }).length;
   $('#nEq').textContent = S.items.filter(function (i) { return i.type === TYPE_EQ; }).length;
   $$('#modeSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === S.mode); });
-  $('#shopTitle').textContent = S.mode === TYPE_MAT ? 'เลือกวัสดุที่ต้องการเบิก' : 'เลือกอุปกรณ์ที่ต้องการยืม';
+  $('#shopTitle').textContent = S.mode === TYPE_MAT ? 'เลือกสื่อสิ่งพิมพ์ที่ต้องการเบิก' : 'เลือกอุปกรณ์ที่ต้องการยืม';
   moveGlider();
 }
 function moveGlider() {
@@ -1735,7 +1853,7 @@ function cardHTML(it, i) {
   return '<article class="card' + (out ? ' out' : '') + (q ? ' in-cart' : '') + '" data-id="' + esc(it.id) + '" style="--i:' + Math.min(i, 18) + '">' +
     '<div class="thumb" data-act="view" data-id="' + esc(it.id) + '">' + imgTag(it, 600) +
       '<div class="tl">' + (low ? '<span class="badge b-coral">' + ic('triangle-alert') + 'ใกล้หมด</span>' : '') + (eq && !out ? '<span class="badge b-mint">' + ic('circle-check') + 'ว่าง</span>' : '') + '</div>' +
-      '<span class="zoom">' + ic('maximize-2') + '</span>' +
+      (it.image ? '<button type="button" class="zoom" data-act="zoomImg" data-id="' + esc(it.id) + '" title="ดูรูปเต็ม" aria-label="ดูรูปเต็ม">' + ic('maximize-2') + '</button>' : '') +
       (out ? '<div class="ribbon">' + (eq ? 'ถูกยืมหมด' : 'หมดสต๊อก') + '</div>' : '<span class="stock-badge">' + (eq ? 'ว่าง' : 'เหลือ') + ' <b>' + fmtN(it.stock) + '</b> ' + esc(unitOf(it)) + '</span>') +
       (q ? '<span class="in-cart-tag">' + ic('check') + 'ในใบเบิก ' + q + '</span>' : '') +
     '</div>' +
@@ -1859,7 +1977,7 @@ function setQty(id, q, opts) {
 }
 function addToCart(id, n, from) {
   var it = itemById(id); if (!it) return false;
-  if (it.stock <= 0) { toast('error', it.type === TYPE_EQ ? 'อุปกรณ์ไม่ว่าง' : 'วัสดุหมดสต๊อก', it.name); return false; }
+  if (it.stock <= 0) { toast('error', it.type === TYPE_EQ ? 'อุปกรณ์ไม่ว่าง' : 'สื่อสิ่งพิมพ์หมดสต๊อก', it.name); return false; }
   var line = cartLine(id), cur = line ? line.qty : 0, max = lineMax(it, line);
   if (cur >= max) { toast('warn', 'ครบจำนวนที่มีแล้ว', it.name + ' มี ' + fmtN(max) + ' ' + unitOf(it)); buzz(80); return false; }
   setQty(id, cur + (n || 1), { flash: id });
@@ -1901,12 +2019,12 @@ function renderCart(opts) {
   $('#checkoutBtn').disabled = !n;
   var box = $('#cartLines');
   if (!n) {
-    box.innerHTML = '<div class="cart-empty">' + ART_CART + '<b>ใบเบิกยังว่างอยู่</b><span>แตะ <strong style="color:var(--brand)">+ เพิ่ม</strong> ที่รูปวัสดุ<br>หรือสแกน QR ที่ติดบนวัสดุ</span></div>';
+    box.innerHTML = '<div class="cart-empty">' + ART_CART + '<b>ใบเบิกยังว่างอยู่</b><span>แตะ <strong style="color:var(--brand)">+ เพิ่ม</strong> ที่รูปสื่อสิ่งพิมพ์<br>หรือสแกน QR ที่ติดบนสื่อสิ่งพิมพ์</span></div>';
     return;
   }
   var mats = lines.filter(function (x) { return x.it.type === TYPE_MAT; }), eqs = lines.filter(function (x) { return x.it.type === TYPE_EQ; });
   var h = '';
-  if (mats.length) { if (eqs.length) h += '<div class="group-lbl">' + ic('package') + 'เบิกวัสดุ</div>'; h += mats.map(lineHTML).join(''); }
+  if (mats.length) { if (eqs.length) h += '<div class="group-lbl">' + ic('package') + 'เบิกสื่อสิ่งพิมพ์</div>'; h += mats.map(lineHTML).join(''); }
   if (eqs.length) h += '<div class="group-lbl">' + ic('camera') + 'ยืมอุปกรณ์ (ต้องนำมาคืน)</div>' + eqs.map(lineHTML).join('');
   box.innerHTML = h;
   icons();
@@ -1956,6 +2074,14 @@ function openCart() {
   lockScroll();
   setBn('cart');
 }
+function fitCartSticky() {
+  var col = $('#cartCol'); if (!col) return;
+  if (innerWidth <= 1240) { col.style.removeProperty('--cart-top'); return; }
+  var tb = ($('#topbar') || {}).offsetHeight || 64;
+  var top = Math.min(tb + 14, innerHeight - col.offsetHeight - 14);
+  col.style.setProperty('--cart-top', top + 'px');
+}
+window.addEventListener('resize', fitCartSticky);
 function closeCart() {
   if (!document.body.classList.contains('cart-open')) return;
   document.body.classList.remove('cart-open');
@@ -2053,11 +2179,11 @@ function openScanner() {
   closeCart();
   scanSession = [];
   var m = openModal({
-    title: 'สแกน QR', sub: 'หันกล้องไปที่ QR ที่ติดบนวัสดุ ระบบจะเพิ่มลงใบเบิกครั้งละ 1 ชิ้น สแกนซ้ำเพื่อเพิ่มจำนวน', icon: 'scan-qr-code', size: 'md',
+    title: 'สแกน QR', sub: 'หันกล้องไปที่ QR ที่ติดบนสื่อสิ่งพิมพ์ ระบบจะเพิ่มลงใบเบิกครั้งละ 1 ชิ้น สแกนซ้ำเพื่อเพิ่มจำนวน', icon: 'scan-qr-code', size: 'md',
     body: '<div class="scan-stage"><div id="qr-reader"></div><div class="scan-frame"></div><div class="scan-line"></div><div class="scan-hit" id="scanHit"></div>' +
       '<div class="scan-msg" id="scanMsg"><span><span class="spinner" style="display:block;margin:0 auto 12px;border-color:rgba(255,255,255,.2);border-top-color:#fff"></span>กำลังเปิดกล้อง…</span></div></div>' +
       '<div class="scan-log" id="scanLog"></div>' +
-      '<div style="display:flex;gap:8px;margin-top:12px"><label class="search"><i data-lucide="keyboard"></i><input id="scanManual" placeholder="หรือพิมพ์รหัสวัสดุ แล้วกด Enter" autocomplete="off"></label>' +
+      '<div style="display:flex;gap:8px;margin-top:12px"><label class="search"><i data-lucide="keyboard"></i><input id="scanManual" placeholder="หรือพิมพ์รหัสสื่อสิ่งพิมพ์ แล้วกด Enter" autocomplete="off"></label>' +
       '<button class="btn btn-soft" data-act="flipCam" title="สลับกล้องหน้า/หลัง">' + ic('switch-camera') + '</button></div>',
     foot: '<span class="muted" style="margin-right:auto;font-size:13px;align-self:center" id="scanCount">ยังไม่ได้สแกน</span><button class="btn btn-primary" data-close>' + ic('clipboard-list') + 'ดูใบเบิก</button>',
     onClose: function () { stopCamera(); if (scanSession.length) setTimeout(openCart, 250); }
@@ -2102,14 +2228,38 @@ function qrSvg(text) {
 /* =========================================================
  * Item quick view
  * ========================================================= */
+function openLightbox(id) {
+  var it = itemById(id); if (!it || !it.image) return;
+  var lb = document.createElement('div');
+  lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'รูปเต็ม: ' + it.name);
+  lb.innerHTML = '<div class="lb-top"><b>' + esc(it.name) + '</b><button class="icon-btn" data-lb-close title="ปิด" aria-label="ปิด">' + ic('x') + '</button></div>' +
+    '<div class="lb-stage">' + imgTag(it, 2000) + '</div><div class="lb-hint">แตะที่รูปเพื่อขยาย/ย่อ · กด Esc หรือ ✕ เพื่อปิด</div>';
+  document.body.appendChild(lb); icons();
+  var stage = $('.lb-stage', lb), img = $('img', stage);
+  img.removeAttribute('loading');
+  function close() { lb.classList.remove('in'); document.removeEventListener('keydown', key, true); setTimeout(function () { lb.remove(); }, 200); }
+  function key(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } }
+  document.addEventListener('keydown', key, true);
+  lb.addEventListener('click', function (e) {
+    if (e.target.closest('[data-lb-close]') || e.target === stage || e.target === lb) { close(); return; }
+    if (e.target === img) {
+      var z = !stage.classList.contains('zoomed');
+      var rx = e.offsetX / img.clientWidth, ry = e.offsetY / img.clientHeight;
+      stage.classList.toggle('zoomed', z);
+      if (z) { var w = Math.max(img.naturalWidth, stage.clientWidth * 1.8); img.style.width = w + 'px'; stage.scrollLeft = rx * w - stage.clientWidth / 2; stage.scrollTop = ry * img.offsetHeight - stage.clientHeight / 2; }
+      else img.style.width = '';
+    }
+  });
+  requestAnimationFrame(function () { lb.classList.add('in'); });
+}
 function openItem(id) {
   var it = itemById(id); if (!it) return;
   var eq = it.type === TYPE_EQ, out = it.stock <= 0, low = isLow(it);
   var tot = Math.max(1, it.locations.reduce(function (a, l) { return a + l.qty; }, 0));
   var inCart = cartQty(id);
-  var body = '<div class="qv"><div class="qv-img">' + imgTag(it, 1000) + '<button class="icon-btn" data-close style="position:absolute;right:12px;top:12px;background:rgba(255,255,255,.9);color:#1C2040" title="ปิด">' + ic('x') + '</button></div>' +
+  var body = '<div class="qv"><div class="qv-img"' + (it.image ? ' data-act="zoomImg" data-id="' + esc(it.id) + '" title="แตะเพื่อดูรูปเต็ม"' : '') + '>' + (it.image ? imgTag(it, 600, 'qv-bg', 'aria-hidden="true"') : '') + imgTag(it, 1000, 'qv-main') + (it.image ? '<span class="qv-full">' + ic('maximize-2') + 'แตะเพื่อดูรูปเต็ม</span>' : '') + '<button class="icon-btn" data-close style="position:absolute;right:12px;top:12px;background:rgba(255,255,255,.9);color:#1C2040" title="ปิด">' + ic('x') + '</button></div>' +
     '<div class="qv-info">' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (it.code ? '<span class="badge b-brand mono">' + esc(it.code) + '</span>' : '') + '<span class="badge ' + (eq ? 'b-mint' : 'b-gold') + '">' + ic(eq ? 'camera' : 'package') + esc(it.type) + '</span>' + (it.category ? '<span class="badge b-gray">' + esc(it.category) + '</span>' : '') + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (it.code ? '<span class="badge b-brand mono">' + esc(it.code) + '</span>' : '') + '<span class="badge ' + (eq ? 'b-mint' : 'b-gold') + '">' + ic(eq ? 'camera' : 'package') + esc(typeLabel(it.type)) + '</span>' + (it.category ? '<span class="badge b-gray">' + esc(it.category) + '</span>' : '') + '</div>' +
       '<h3>' + esc(it.name) + '</h3>' +
       '<div class="qv-stock"><b class="mono">' + fmtN(it.stock) + '</b><span>' + esc(unitOf(it)) + (eq ? ' ว่างให้ยืม' : ' คงเหลือ') + '</span>' + (low ? '<span class="badge b-coral">' + ic('triangle-alert') + (out ? 'หมดแล้ว' : 'ใกล้หมด') + '</span>' : '') + '</div>' +
       (it.locations.length ? '<div class="loc-bars">' + it.locations.map(function (l) {
@@ -2222,13 +2372,13 @@ function printSlip(r) {
     return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(l.name) + (l.type === TYPE_EQ ? ' <small>(ยืม)</small>' : '') + '</td><td>' + esc(l.code || '') + '</td><td style="text-align:right">' + fmtN(l.qty) + '</td><td>' + esc(l.unit || '') + '</td><td>' + esc(l.source || '') + '</td></tr>';
   }).join('');
   var total = r.lines.reduce(function (a, l) { return a + Number(l.qty || 0); }, 0);
-  printHTML('<div class="slip"><div class="s-head"><img src="' + esc(brandUrl('logo')) + '" referrerpolicy="no-referrer" alt=""><div><h1>ใบเบิกวัสดุ / ยืมอุปกรณ์</h1><div>กลุ่มสื่อสารองค์กร กรมคุมประพฤติ</div></div><div class="s-no">เลขที่ใบเบิก<b>' + esc(r.requestNo || '-') + '</b>' + esc(fmtDate(r.date)) + '</div></div>' +
+  printHTML('<div class="slip"><div class="s-head"><img src="' + esc(brandUrl('logo')) + '" referrerpolicy="no-referrer" alt=""><div><h1>ใบเบิกสื่อสิ่งพิมพ์ / ยืมอุปกรณ์</h1><div>กลุ่มสื่อสารองค์กร กรมคุมประพฤติ</div></div><div class="s-no">เลขที่ใบเบิก<b>' + esc(r.requestNo || '-') + '</b>' + esc(fmtDate(r.date)) + '</div></div>' +
     '<div class="info"><div><b>ผู้เบิก:</b> ' + esc(r.requester) + '</div><div><b>หน่วยงาน:</b> ' + esc(r.department || '-') + '</div><div><b>เลขที่หนังสือ:</b> ' + esc(r.docNo || '-') + '</div><div><b>วัตถุประสงค์:</b> ' + esc(r.purpose || '-') + '</div>' +
     (r.due ? '<div><b>กำหนดคืนอุปกรณ์:</b> ' + esc(fmtDate(r.due, false)) + '</div>' : '') + '<div><b>เจ้าหน้าที่ผู้จ่าย:</b> ' + esc(r.officer || '-') + '</div></div>' +
     '<table><thead><tr><th style="width:40px">ที่</th><th>รายการ</th><th style="width:80px">รหัส</th><th style="width:70px;text-align:right">จำนวน</th><th style="width:60px">หน่วย</th><th style="width:150px">เบิกจาก</th></tr></thead><tbody>' + rows +
     '<tr><td colspan="3" style="text-align:right"><b>รวม</b></td><td style="text-align:right"><b>' + fmtN(total) + '</b></td><td colspan="2"></td></tr></tbody></table>' +
     '<div class="sign"><div>ลงชื่อ ...................................<br>(' + esc(r.requester) + ')<br>ผู้เบิก</div><div>ลงชื่อ ...................................<br>(' + esc(r.officer || '...................................') + ')<br>ผู้จ่าย</div><div>ลงชื่อ ...................................<br>(...................................)<br>ผู้อนุมัติ</div></div>' +
-    '<div class="foot-note">พิมพ์จากระบบเบิกวัสดุ กลุ่มสื่อสารองค์กร เมื่อ ' + esc(fmtDate(new Date())) + '</div></div>');
+    '<div class="foot-note">พิมพ์จากระบบเบิกสื่อสิ่งพิมพ์และอุปกรณ์ กลุ่มสื่อสารองค์กร เมื่อ ' + esc(fmtDate(new Date())) + '</div></div>');
 }
 function labelsHTML(items, cols) {
   return '<div class="labels" style="--cols:' + cols + '">' + items.map(function (it) {
@@ -2301,9 +2451,9 @@ function logout() {
 var ADM_TABS = {
   overview: ['แดชบอร์ด', 'ภาพรวมการเบิกและคลังพัสดุ'],
   items: ['คลังพัสดุ', 'เพิ่ม แก้ไขรายการ รูปภาพ และจำนวนสต๊อก'],
-  requests: ['ใบเบิกวัสดุ', 'ประวัติใบเบิก แก้ไขจำนวน ยกเลิก และพิมพ์ใบเบิก'],
+  requests: ['ใบเบิกสื่อสิ่งพิมพ์', 'ประวัติใบเบิก แก้ไขจำนวน ยกเลิก และพิมพ์ใบเบิก'],
   equipment: ['ยืม-คืนอุปกรณ์', 'รับคืนอุปกรณ์และดูประวัติการยืม'],
-  qr: ['พิมพ์ QR Code', 'พิมพ์ป้าย QR ติดที่วัสดุ เพื่อสแกนเบิกได้ทันที'],
+  qr: ['พิมพ์ QR Code', 'พิมพ์ป้าย QR ติดที่สื่อสิ่งพิมพ์ เพื่อสแกนเบิกได้ทันที'],
   officers: ['เจ้าหน้าที่', 'รายชื่อเจ้าหน้าที่ผู้จ่ายและผู้รับคืน'],
   settings: ['ตั้งค่า & ความปลอดภัย', 'บัญชีผู้ดูแลและข้อมูลการเชื่อมต่อ']
 };
@@ -2399,10 +2549,10 @@ function vOverview() {
   var topMax = topList.length ? topList[0].qty : 1;
   var h = '<div class="adm-grid">';
   h += '<div class="welcome"><div class="deco"></div><h3>สวัสดี ' + esc(S.auth.user) + ' 👋</h3><p>' + esc(fmtLong(now)) + ' · เดือนนี้เบิกไปแล้ว ' + fmtN(monthReq.length) + ' ใบ (' + fmtN(monthQty) + ' ชิ้น)</p>' +
-    '<div class="qa"><button class="btn btn-white btn-sm" data-act="itemNew">' + ic('plus') + 'เพิ่มพัสดุ</button><button class="btn btn-glass btn-sm" data-act="admTab" data-tab="qr">' + ic('qr-code') + 'พิมพ์ QR</button><button class="btn btn-glass btn-sm" data-act="closeAdmin">' + ic('shopping-basket') + 'ไปหน้าเบิกวัสดุ</button></div></div>';
+    '<div class="qa"><button class="btn btn-white btn-sm" data-act="itemNew">' + ic('plus') + 'เพิ่มพัสดุ</button><button class="btn btn-glass btn-sm" data-act="admTab" data-tab="qr">' + ic('qr-code') + 'พิมพ์ QR</button><button class="btn btn-glass btn-sm" data-act="closeAdmin">' + ic('shopping-basket') + 'ไปหน้าเบิกสื่อสิ่งพิมพ์</button></div></div>';
   h += '<div class="stats">' +
     statCard('boxes', 'var(--brand-soft)', 'var(--brand)', d.items.length, 'รายการในคลัง', 'items') +
-    statCard('triangle-alert', 'var(--coral-soft)', 'var(--coral)', low.length, 'วัสดุใกล้หมด', 'items', 'low') +
+    statCard('triangle-alert', 'var(--coral-soft)', 'var(--coral)', low.length, 'สื่อสิ่งพิมพ์ใกล้หมด', 'items', 'low') +
     statCard('hand-helping', 'var(--gold-soft)', 'var(--gold-ink)', activeEq.length, 'อุปกรณ์ถูกยืม', 'equipment') +
     statCard('file-check-2', 'var(--mint-soft)', 'var(--mint)', monthReq.length, 'ใบเบิกเดือนนี้', 'requests') + '</div>';
   h += '<div class="two"><div class="panel"><div class="panel-h"><h3>' + ic('chart-column') + 'จำนวนชิ้นที่เบิก 14 วันล่าสุด</h3><span class="hint">แตะ/ชี้ที่แท่งเพื่อดูรายละเอียด</span></div>' + barChart(days) +
@@ -2413,7 +2563,7 @@ function vOverview() {
       var it = itemById(t.id) || { name: t.name };
       return '<div class="hbar">' + imgTag(it, 100) + '<div style="min-width:0"><div class="nm">' + esc(t.name) + '</div><div class="track"><i style="width:' + Math.max(3, t.qty / topMax * 100) + '%;animation-delay:' + (i * 60) + 'ms"></i></div></div><span class="v">' + fmtN(t.qty) + '</span></div>';
     }).join('') + '</div>' : '<div class="empty" style="padding:20px">' + ART_SEARCH + '<span>ยังไม่มีการเบิกใน 30 วันที่ผ่านมา</span></div>') + '</div></div>';
-  h += '<div class="two"><div class="panel"><div class="panel-h"><h3>' + ic('triangle-alert') + 'วัสดุใกล้หมด ต้องเติมสต๊อก</h3><button class="btn btn-ghost btn-sm" data-act="admTab" data-tab="items">ดูคลังทั้งหมด</button></div>' +
+  h += '<div class="two"><div class="panel"><div class="panel-h"><h3>' + ic('triangle-alert') + 'สื่อสิ่งพิมพ์ใกล้หมด ต้องเติมสต๊อก</h3><button class="btn btn-ghost btn-sm" data-act="admTab" data-tab="items">ดูคลังทั้งหมด</button></div>' +
     (low.length ? '<div style="display:flex;flex-direction:column;gap:10px">' + low.slice(0, 8).map(function (it) {
       return '<div class="hbar" style="grid-template-columns:42px minmax(0,1fr) auto">' + imgTag(it, 100, '', 'style="width:42px;height:42px"') + '<div style="min-width:0"><div class="nm">' + esc(it.name) + '</div><div class="bar warn"><i style="width:' + Math.min(100, Math.max(3, it.stock / Math.max(1, it.min * 2) * 100)) + '%"></i></div><div class="hint">' + ic('triangle-alert') + ' เหลือ ' + fmtN(it.stock) + ' / ขั้นต่ำ ' + fmtN(it.min) + ' ' + esc(unitOf(it)) + '</div></div><button class="btn btn-soft btn-sm" data-act="itemEdit" data-id="' + esc(it.id) + '">' + ic('package-plus') + 'เติม</button></div>';
     }).join('') + '</div>' : '<div class="empty" style="padding:20px">' + ART_OK + '<b>สต๊อกเพียงพอทุกรายการ</b></div>') + '</div>' +
@@ -2446,7 +2596,7 @@ function vItems() {
   var n = function (f) { return d.items.filter(f).length; };
   return '<div class="panel"><div class="filters">' +
     '<label class="search"><i data-lucide="search"></i><input data-adm-q="items" value="' + esc(s.q) + '" placeholder="ค้นหาชื่อ รหัส หมวดหมู่ สถานที่…"></label>' +
-    ['all:ทั้งหมด:' + d.items.length, 'วัสดุ:วัสดุ:' + n(function (i) { return i.type === TYPE_MAT; }), 'อุปกรณ์:อุปกรณ์:' + n(function (i) { return i.type === TYPE_EQ; }), 'low:ใกล้หมด:' + n(isLow)].map(function (x) {
+    ['all:ทั้งหมด:' + d.items.length, 'วัสดุ:สื่อสิ่งพิมพ์:' + n(function (i) { return i.type === TYPE_MAT; }), 'อุปกรณ์:อุปกรณ์:' + n(function (i) { return i.type === TYPE_EQ; }), 'low:ใกล้หมด:' + n(isLow)].map(function (x) {
       var p = x.split(':');
       return '<button class="chip' + (s.type === p[0] ? ' on' : '') + '" data-act="itemsType" data-type="' + p[0] + '">' + p[1] + '<span class="n">' + p[2] + '</span></button>';
     }).join('') +
@@ -2471,7 +2621,7 @@ function refreshItemsTable() {
     return '<tr class="' + (low ? 'low' : '') + '"><td><input type="checkbox" class="cbx" data-sel="items" value="' + esc(it.id) + '"' + (s.sel[it.id] ? ' checked' : '') + '></td>' +
       '<td>' + imgTag(it, 120, 'thumb', 'data-act="view" data-id="' + esc(it.id) + '"') + '</td>' +
       '<td><div class="nm">' + esc(it.name) + '</div><div class="sub"><span class="mono">' + esc(it.code) + '</span>' + (it.category ? ' · ' + esc(it.category) : '') + (it.remarks ? ' · ' + esc(it.remarks) : '') + '</div></td>' +
-      '<td><span class="badge ' + (it.type === TYPE_EQ ? 'b-mint' : 'b-gold') + '">' + esc(it.type) + '</span></td>' +
+      '<td><span class="badge ' + (it.type === TYPE_EQ ? 'b-mint' : 'b-gold') + '">' + esc(typeLabel(it.type)) + '</span></td>' +
       '<td style="text-align:right;white-space:nowrap"><b class="mono" style="font-size:16px;' + (low ? 'color:var(--coral-ink)' : '') + '">' + fmtN(it.stock) + '</b> <span class="sub">' + esc(unitOf(it)) + '</span>' + (low ? '<div><span class="badge b-coral">' + ic('triangle-alert') + 'ขั้นต่ำ ' + it.min + '</span></div>' : '') + '</td>' +
       '<td class="sub">' + (it.locations.map(function (l) { return esc(l.loc) + ' <b class="mono">(' + l.qty + ')</b>'; }).join('<br>') || '-') + '</td>' +
       '<td class="sub" style="white-space:nowrap">' + esc(rel(it.updated)) + '</td>' +
@@ -2498,7 +2648,7 @@ function itemEditor(id) {
         '<div class="drop-acts"' + (it && it.image ? '' : ' hidden') + '><button type="button" class="btn btn-xs btn-ghost" data-drop="change">' + ic('upload') + 'เปลี่ยน</button><button type="button" class="btn btn-xs btn-danger" data-drop="remove">' + ic('trash-2') + 'ลบรูป</button></div></div>' +
       '<input type="file" id="imgFile" accept="image/*" hidden>' +
       '<div class="type-pick">' +
-        '<label><input type="radio" name="itType" value="วัสดุ"' + (type === TYPE_MAT ? ' checked' : '') + '><span class="tp"><span class="ic" style="background:var(--gold-soft);color:var(--gold-ink)">' + ic('package') + '</span><span>วัสดุ<small>ใช้แล้วหมดไป</small></span></span></label>' +
+        '<label><input type="radio" name="itType" value="วัสดุ"' + (type === TYPE_MAT ? ' checked' : '') + '><span class="tp"><span class="ic" style="background:var(--gold-soft);color:var(--gold-ink)">' + ic('package') + '</span><span>สื่อสิ่งพิมพ์<small>ใช้แล้วหมดไป</small></span></span></label>' +
         '<label><input type="radio" name="itType" value="อุปกรณ์"' + (type === TYPE_EQ ? ' checked' : '') + '><span class="tp"><span class="ic" style="background:var(--mint-soft);color:var(--mint-ink)">' + ic('camera') + '</span><span>อุปกรณ์<small>ยืมแล้วต้องคืน</small></span></span></label>' +
       '</div>' +
       '<div class="field"><label for="itRemarks">หมายเหตุ</label><textarea class="textarea" id="itRemarks" rows="2" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)">' + esc(it ? it.remarks : '') + '</textarea></div>' +
@@ -2514,7 +2664,7 @@ function itemEditor(id) {
         '<div class="loc-total"><span>' + ic('boxes') + ' รวมสต๊อกทั้งหมด</span><span><b class="mono" id="locTotal">0</b> <span id="locUnit">' + esc(it ? unitOf(it) : 'ชิ้น') + '</span></span></div></div>' +
     '</div></div>';
   var m = openModal({
-    title: isNew ? 'เพิ่มรายการใหม่' : 'แก้ไขรายการ', sub: isNew ? 'เพิ่มวัสดุหรืออุปกรณ์เข้าคลัง' : esc(it.code + ' · ' + it.name), icon: isNew ? 'package-plus' : 'pencil', size: 'lg', sticky: true, body: body,
+    title: isNew ? 'เพิ่มรายการใหม่' : 'แก้ไขรายการ', sub: isNew ? 'เพิ่มสื่อสิ่งพิมพ์หรืออุปกรณ์เข้าคลัง' : esc(it.code + ' · ' + it.name), icon: isNew ? 'package-plus' : 'pencil', size: 'lg', sticky: true, body: body,
     foot: '<button class="btn btn-ghost" data-close>ยกเลิก</button><button class="btn btn-primary" id="itSave">' + ic('save') + 'บันทึก</button>'
   });
   var el = m.el;
@@ -2635,7 +2785,7 @@ function itemQrModal(id) {
 function vRequests() {
   var s = st('rq', { q: '', from: '', to: '', status: 'all', open: {}, limit: 30 });
   return '<div class="filters">' +
-    '<label class="search"><i data-lucide="search"></i><input data-adm-q="rq" value="' + esc(s.q) + '" placeholder="ค้นหาเลขที่ ผู้เบิก หน่วยงาน เลขหนังสือ หรือชื่อวัสดุ…"></label>' +
+    '<label class="search"><i data-lucide="search"></i><input data-adm-q="rq" value="' + esc(s.q) + '" placeholder="ค้นหาเลขที่ ผู้เบิก หน่วยงาน เลขหนังสือ หรือชื่อสื่อสิ่งพิมพ์…"></label>' +
     '<input type="date" class="input" data-rq="from" value="' + esc(s.from) + '" title="ตั้งแต่วันที่"><input type="date" class="input" data-rq="to" value="' + esc(s.to) + '" title="ถึงวันที่">' +
     ['all:ทั้งหมด', 'สำเร็จ:สำเร็จ', 'ยกเลิก:ยกเลิก'].map(function (x) { var p = x.split(':'); return '<button class="chip' + (s.status === p[0] ? ' on' : '') + '" data-act="rqStatus" data-v="' + p[0] + '">' + p[1] + '</button>'; }).join('') +
     '<span style="flex:1"></span><button class="btn btn-ghost btn-sm" data-act="rqCsv">' + ic('file-spreadsheet') + 'ส่งออก CSV</button></div>' +
@@ -2684,11 +2834,12 @@ function rqCard(r) {
 function rqBody(r, lines) {
   var cancel = r.status === 'ยกเลิก';
   return '<div class="rq-meta"><div><span>เลขที่ใบเบิก</span><br><b class="mono">' + esc(r.no) + '</b></div><div><span>ผู้เบิก</span><br><b>' + esc(r.requester || '-') + '</b></div><div><span>หน่วยงาน</span><br><b>' + esc(r.department || '-') + '</b></div><div><span>เลขที่หนังสือ</span><br><b>' + esc(r.docNo || '-') + '</b></div><div><span>วัตถุประสงค์</span><br><b>' + esc(r.purpose || '-') + '</b></div><div><span>เจ้าหน้าที่ผู้จ่าย</span><br><b>' + esc(r.officer || '-') + '</b></div></div>' +
+    (cancel ? '<div class="rq-cx">' + ic('circle-x') + '<div><b>ยกเลิกแล้ว</b>' + (r.cancelledAt || r.cancelledBy ? '<span> · ' + esc([r.cancelledAt ? fmtDate(r.cancelledAt) : '', r.cancelledBy ? 'โดย ' + r.cancelledBy : ''].filter(Boolean).join(' ')) + '</span>' : '') + '<p>เหตุผล: ' + esc(r.cancelReason || 'ไม่ได้ระบุ (ยกเลิกก่อนมีการบันทึกเหตุผล)') + '</p></div></div>' : '') +
     '<div class="rq-lines">' + lines.map(function (l) {
       var it = itemById(l.itemId) || { name: l.itemName };
       var editable = !cancel && l.kind === 'material' && l.status !== 'ยกเลิก';
       var badge = l.kind === 'equipment' ? '<span class="badge ' + (l.status === 'ถูกยืม' ? 'b-gold' : l.status === 'คืนแล้ว' ? 'b-mint' : 'b-gray') + '">' + esc(l.status) + '</span>' : (l.status === 'ยกเลิก' ? '<span class="badge b-gray">ยกเลิก</span>' : '');
-      return '<div class="rq-line">' + imgTag(it, 100) + '<div style="min-width:0"><b style="font-weight:600">' + esc(l.itemName) + '</b> ' + badge + '<div class="hint">' + (l.kind === 'equipment' ? 'ยืมอุปกรณ์' : 'เบิกวัสดุ') + (l.source ? ' · จาก ' + esc(l.source) : '') + '</div></div>' +
+      return '<div class="rq-line">' + imgTag(it, 100) + '<div style="min-width:0"><b style="font-weight:600">' + esc(l.itemName) + '</b> ' + badge + '<div class="hint">' + (l.kind === 'equipment' ? 'ยืมอุปกรณ์' : 'เบิกสื่อสิ่งพิมพ์') + (l.source ? ' · จาก ' + esc(l.source) : '') + '</div></div>' +
         (editable ? '<div class="qedit"><input class="input" type="number" min="1" value="' + l.qty + '" data-lineqty="' + esc(l.transId) + '"><span class="hint">' + esc(unitOf(it)) + '</span><button class="btn btn-soft btn-xs" data-act="lineSave" data-id="' + esc(l.transId) + '">' + ic('check') + 'บันทึก</button></div>' : '<b class="mono">' + fmtN(l.qty) + ' <span class="hint">' + esc(unitOf(it)) + '</span></b>') + '</div>';
     }).join('') + '</div>' +
     '<div class="rq-acts"><button class="btn btn-ghost btn-sm" data-act="rqPrint" data-id="' + esc(r.id) + '">' + ic('printer') + 'พิมพ์ใบเบิก</button>' +
@@ -2709,6 +2860,24 @@ function rqForPrint(r) {
     due: (S.adm.equipment.filter(function (e) { return e.requestId === r.id && e.due; })[0] || {}).due || '',
     lines: groupLines(r).filter(lineQtyOk).map(function (l) { var it = itemById(l.itemId) || {}; return { name: l.itemName, code: it.code || '', qty: l.qty, unit: unitOf(it), type: l.kind === 'equipment' ? TYPE_EQ : TYPE_MAT, source: l.source }; })
   };
+}
+/* ยกเลิกใบเบิก: ต้องระบุเหตุผล และเก็บไว้ในประวัติ */
+function rqCancelModal(id) {
+  var r = findRq(id); if (!r) return;
+  var m = openModal({
+    title: esc('ยกเลิกใบเบิก ' + r.no + '?'), icon: 'triangle-alert', size: 'sm',
+    iconStyle: 'background:var(--danger-soft);color:var(--danger)',
+    body: '<p style="margin:0 0 12px;color:var(--ink-2)">ระบบจะคืนสต๊อกสื่อสิ่งพิมพ์ทุกรายการ และคืนอุปกรณ์ที่ยังถูกยืมในใบเบิกนี้ เปลี่ยนสถานะเป็น "ยกเลิก"</p>' +
+      '<div class="field"><label for="cxReason">เหตุผลการยกเลิก <span style="color:var(--danger)">*</span></label><textarea class="textarea" id="cxReason" rows="3" maxlength="500" placeholder="เช่น ผู้เบิกขอยกเลิก, บันทึกรายการผิด" autofocus></textarea><div class="hint" id="cxErr" style="color:var(--danger);display:none">กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร</div></div>',
+    foot: '<button class="btn btn-ghost" data-close>ไม่ยกเลิก</button><button class="btn btn-danger" id="cxOk">' + ic('circle-x') + 'ยืนยันยกเลิกใบเบิก</button>'
+  });
+  var ta = $('#cxReason', m.el), err = $('#cxErr', m.el);
+  ta.addEventListener('input', function () { if (ta.value.trim().length >= 3) { err.style.display = 'none'; ta.style.borderColor = ''; } });
+  $('#cxOk', m.el).addEventListener('click', function () {
+    var reason = ta.value.trim();
+    if (reason.length < 3) { err.style.display = 'block'; ta.style.borderColor = 'var(--danger)'; ta.focus(); return; }
+    admRun('cancelRequest', { requestId: r.id, reason: reason }, 'ยกเลิกใบเบิกและคืนสต๊อกแล้ว').then(function () { m.close(); }).catch(function () {});
+  });
 }
 function rqEdit(id) {
   var r = findRq(id); if (!r) return;
@@ -2832,7 +3001,7 @@ function vQr() {
   var s = st('qr', { type: 'all', size: 3, q: '', sel: null });
   return '<div class="panel"><div class="filters">' +
     '<label class="search"><i data-lucide="search"></i><input data-adm-q="qr" value="' + esc(s.q) + '" placeholder="ค้นหารายการ…"></label>' +
-    ['all:ทั้งหมด', 'วัสดุ:วัสดุ', 'อุปกรณ์:อุปกรณ์'].map(function (x) { var p = x.split(':'); return '<button class="chip' + (s.type === p[0] ? ' on' : '') + '" data-act="qrType" data-v="' + p[0] + '">' + p[1] + '</button>'; }).join('') +
+    ['all:ทั้งหมด', 'วัสดุ:สื่อสิ่งพิมพ์', 'อุปกรณ์:อุปกรณ์'].map(function (x) { var p = x.split(':'); return '<button class="chip' + (s.type === p[0] ? ' on' : '') + '" data-act="qrType" data-v="' + p[0] + '">' + p[1] + '</button>'; }).join('') +
     '<select class="select" data-qrsize style="width:auto"><option value="4"' + (s.size == 4 ? ' selected' : '') + '>ป้ายเล็ก (4 คอลัมน์)</option><option value="3"' + (s.size == 3 ? ' selected' : '') + '>ป้ายกลาง (3 คอลัมน์)</option><option value="2"' + (s.size == 2 ? ' selected' : '') + '>ป้ายใหญ่ (2 คอลัมน์)</option></select>' +
     '<span style="flex:1"></span><button class="btn btn-ghost btn-sm" data-act="qrAll">' + ic('square-check') + 'เลือกทั้งหมด</button><button class="btn btn-ghost btn-sm" data-act="qrNone">' + ic('square') + 'ไม่เลือก</button><button class="btn btn-primary btn-sm" data-act="qrPrint" id="qrPrintBtn">' + ic('printer') + 'พิมพ์</button></div>' +
     '<div class="hint">' + ic('info') + ' QR จะเปิดหน้าเว็บนี้และเพิ่มรายการลงใบเบิกทันทีเมื่อสแกนด้วยกล้องมือถือ หรือใช้ปุ่ม "สแกน" ในระบบ · แตะป้ายเพื่อเลือก/ไม่เลือก</div>' +
@@ -2850,16 +3019,33 @@ function refreshQr() {
   var list = qrList();
   box.innerHTML = list.map(function (it, i) {
     var on = !!s.sel[it.id];
-    return '<div class="qlabel" data-act="qrPick" data-id="' + esc(it.id) + '" style="cursor:pointer;position:relative;animation-delay:' + Math.min(i, 20) * 20 + 'ms;' + (on ? 'box-shadow:0 0 0 2px var(--brand)' : 'opacity:.45') + '"><span style="position:absolute;right:8px;top:8px;color:' + (on ? 'var(--brand)' : '#999') + '">' + ic(on ? 'circle-check' : 'circle') + '</span><div class="lq">' + qrSvg(qrText(it)) + '</div><b>' + esc(it.name) + '</b><span class="lc">' + esc(it.code) + '</span></div>';
+    return '<div class="qlabel qpick' + (on ? ' on' : '') + '" data-act="qrPick" data-id="' + esc(it.id) + '" role="checkbox" aria-checked="' + on + '" tabindex="0" style="animation-delay:' + Math.min(i, 20) * 20 + 'ms"><span class="qcheck" aria-hidden="true">' + QR_CHECK + '</span><div class="lq">' + qrSvg(qrText(it)) + '</div><b>' + esc(it.name) + '</b><span class="lc">' + esc(it.code) + '</span></div>';
   }).join('') || '<div class="empty" style="grid-column:1/-1"><b>ไม่มีรายการ</b></div>';
-  var n = list.filter(function (i) { return s.sel[i.id]; }).length;
-  $('#qrPrintBtn').innerHTML = ic('printer') + 'พิมพ์ ' + n + ' ป้าย';
+  qrCount();
   icons();
+}
+var QR_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function qrCount() {
+  var s = st('qr', {}), n = qrList().filter(function (i) { return s.sel[i.id]; }).length, b = $('#qrPrintBtn');
+  if (!b) return;
+  var t = b.querySelector('.qr-n');
+  if (t) t.textContent = n; else b.innerHTML = ic('printer') + 'พิมพ์ <span class="qr-n">' + n + '</span> ป้าย';
+  b.disabled = !n;
+}
+/* เลือก/ไม่เลือกป้าย: เปลี่ยนเฉพาะป้ายนั้น ไม่วาดใหม่ทั้งหน้า (ไม่กระพริบ) */
+function qrSetSel(ids, on) {
+  var s = st('qr', {});
+  ids.forEach(function (id) {
+    s.sel[id] = on;
+    var el = document.querySelector('#qrPrev .qpick[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (el) { el.classList.toggle('on', on); el.setAttribute('aria-checked', on); el.style.animation = 'none'; }
+  });
+  qrCount();
 }
 
 /* ---------- Officers ---------- */
 function vOfficers() {
-  return '<div class="filters"><span class="hint">' + ic('info') + ' รายชื่อนี้ใช้เลือกเจ้าหน้าที่ผู้จ่ายวัสดุ และผู้รับคืนอุปกรณ์</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" data-act="offNew">' + ic('user-plus') + 'เพิ่มเจ้าหน้าที่</button></div>' +
+  return '<div class="filters"><span class="hint">' + ic('info') + ' รายชื่อนี้ใช้เลือกเจ้าหน้าที่ผู้จ่ายสื่อสิ่งพิมพ์ และผู้รับคืนอุปกรณ์</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" data-act="offNew">' + ic('user-plus') + 'เพิ่มเจ้าหน้าที่</button></div>' +
     '<div class="off-grid">' + S.adm.officers.map(function (o, i) {
       return '<div class="off-card" style="--i:' + i + '">' + avatar(o.name, 'lg') + '<div class="t"><b>' + esc(o.name) + '</b><small>' + esc(nick(o.name)) + '</small></div><button class="icon-btn sm" data-act="offEdit" data-id="' + esc(o.id) + '" title="แก้ไข">' + ic('pencil') + '</button><button class="icon-btn sm" style="color:var(--danger)" data-act="offDel" data-id="' + esc(o.id) + '" title="ลบ">' + ic('trash-2') + '</button></div>';
     }).join('') + '</div>';
@@ -2942,10 +3128,10 @@ function openMore() {
 function openHelp() {
   var step = function (n, icn, bg, fg, t, d) { return '<div style="display:flex;gap:14px;align-items:flex-start;padding:12px;border-radius:18px;background:var(--surface-2);animation:rise .4s var(--ease) both;animation-delay:' + n * 80 + 'ms"><span class="avatar lg" style="background:' + bg + ';color:' + fg + '">' + ic(icn) + '</span><div><b>' + n + '. ' + t + '</b><div class="hint" style="font-size:13.5px">' + d + '</div></div></div>'; };
   openModal({
-    title: 'วิธีใช้งาน', sub: 'เบิกวัสดุหลายรายการในใบเดียว ใน 3 ขั้นตอน', icon: 'circle-help', size: 'md',
+    title: 'วิธีใช้งาน', sub: 'เบิกสื่อสิ่งพิมพ์หลายรายการในใบเดียว ใน 3 ขั้นตอน', icon: 'circle-help', size: 'md',
     body: '<div style="display:flex;flex-direction:column;gap:10px">' +
-      step(1, 'shopping-basket', 'var(--brand-soft)', 'var(--brand)', 'เลือกวัสดุ', 'แตะ <b>+ เพิ่มลงใบเบิก</b> ที่รูปวัสดุ ปรับจำนวนด้วยปุ่ม − / + หรือพิมพ์ตัวเลข ใส่ได้หลายรายการ') +
-      step(2, 'scan-qr-code', 'var(--coral-soft)', 'var(--coral)', 'หรือสแกน QR', 'กดปุ่ม <b>สแกน QR</b> แล้วส่องกล้องที่ป้าย QR บนวัสดุ ระบบจะเพิ่มลงใบเบิกทันที สแกน 1 ครั้ง = 1 ชิ้น') +
+      step(1, 'shopping-basket', 'var(--brand-soft)', 'var(--brand)', 'เลือกสื่อสิ่งพิมพ์', 'แตะ <b>+ เพิ่มลงใบเบิก</b> ที่รูปสื่อสิ่งพิมพ์ ปรับจำนวนด้วยปุ่ม − / + หรือพิมพ์ตัวเลข ใส่ได้หลายรายการ') +
+      step(2, 'scan-qr-code', 'var(--coral-soft)', 'var(--coral)', 'หรือสแกน QR', 'กดปุ่ม <b>สแกน QR</b> แล้วส่องกล้องที่ป้าย QR บนสื่อสิ่งพิมพ์ ระบบจะเพิ่มลงใบเบิกทันที สแกน 1 ครั้ง = 1 ชิ้น') +
       step(3, 'file-check-2', 'var(--mint-soft)', 'var(--mint)', 'ยืนยันการเบิก', 'กด <b>ดำเนินการเบิก</b> กรอกชื่อผู้เบิก หน่วยงาน เลือกเจ้าหน้าที่ แล้วยืนยัน ระบบตัดสต๊อกและออกเลขที่ใบเบิก พร้อมพิมพ์ใบเบิกได้') +
       '<div class="hint" style="padding:10px 4px">' + ic('keyboard') + ' คีย์ลัด: กด <b>/</b> เพื่อค้นหา · พิมพ์รหัสแล้วกด Enter เพื่อเพิ่มลงใบเบิก · <b>Esc</b> เพื่อปิดหน้าต่าง</div></div>',
     foot: '<button class="btn btn-primary" data-close>เข้าใจแล้ว</button>'
@@ -3029,6 +3215,7 @@ var ACT = {
   help: openHelp,
   more: openMore,
   admin: function () { if (isAdmin()) openAdmin(); else openLogin(); },
+  todayReq: function () { if (isAdmin()) openAdmin('requests'); },
   closeAdmin: closeAdmin,
   logout: logout,
   admTab: function (el) {
@@ -3067,12 +3254,7 @@ var ACT = {
   rqMore: function () { st('rq', {}).limit += 30; refreshRequests(); },
   rqPrint: function (el) { printSlip(rqForPrint(findRq(el.dataset.id))); },
   rqEdit: function (el) { rqEdit(el.dataset.id); },
-  rqCancel: function (el) {
-    var r = findRq(el.dataset.id); if (!r) return;
-    confirmBox({ title: 'ยกเลิกใบเบิก ' + r.no + '?', msg: 'ระบบจะคืนสต๊อกวัสดุทุกรายการ และคืนอุปกรณ์ที่ยังถูกยืมในใบเบิกนี้ เปลี่ยนสถานะเป็น "ยกเลิก"', ok: 'ยกเลิกใบเบิก', danger: true }).then(function (ok) {
-      if (ok) admRun('cancelRequest', { requestId: r.id }, 'ยกเลิกใบเบิกและคืนสต๊อกแล้ว').catch(function () {});
-    });
-  },
+  rqCancel: function (el) { rqCancelModal(el.dataset.id); },
   rqCsv: exportCsv,
   lineSave: function (el) {
     var inp = $('[data-lineqty="' + cssEsc(el.dataset.id) + '"]'); if (!inp) return;
@@ -3090,9 +3272,9 @@ var ACT = {
   },
   /* qr */
   qrType: function (el) { st('qr', {}).type = el.dataset.v; renderAdmin(); },
-  qrPick: function (el) { var s = st('qr', {}); s.sel[el.dataset.id] = !s.sel[el.dataset.id]; refreshQr(); },
-  qrAll: function () { var s = st('qr', {}); qrList().forEach(function (i) { s.sel[i.id] = true; }); refreshQr(); },
-  qrNone: function () { var s = st('qr', {}); qrList().forEach(function (i) { s.sel[i.id] = false; }); refreshQr(); },
+  qrPick: function (el) { var s = st('qr', {}); qrSetSel([el.dataset.id], !s.sel[el.dataset.id]); },
+  qrAll: function () { qrSetSel(qrList().map(function (i) { return i.id; }), true); },
+  qrNone: function () { qrSetSel(qrList().map(function (i) { return i.id; }), false); },
   qrPrint: function () {
     var s = st('qr', {}), list = qrList().filter(function (i) { return s.sel[i.id]; });
     if (!list.length) { toast('info', 'ยังไม่ได้เลือกป้าย'); return; }
@@ -3130,6 +3312,7 @@ var ACT = {
   }
 };
 ACT.view = function (el) { openItem(el.dataset.id); };
+ACT.zoomImg = function (el, e) { if (e && e.target.closest('[data-close]')) return; openLightbox(el.dataset.id); };
 ACT.brandPick = function (el) { var f = $('[data-brand-file="' + el.dataset.kind + '"]'); if (f) f.click(); };
 ACT.brandReset = function (el) {
   var kind = el.dataset.kind;
@@ -3221,6 +3404,7 @@ function init() {
   if (document.documentElement.getAttribute('data-theme') === 'dark') $$('[data-act="theme"] [data-lucide]').forEach(function (n) { n.setAttribute('data-lucide', 'sun'); });
   if (S.auth && !(S.auth.exp > Date.now())) { S.auth = null; LS.del('mkp_auth'); }
   applyBrand(); initCharacter(); beEnhance();
+  if (window.ResizeObserver && $('#cartCol')) new ResizeObserver(fitCartSticky).observe($('#cartCol'));
   tick(); setInterval(tick, 15000);
   renderModeSeg(); renderGrid(); renderCart(); updateAdminBtn();
   icons();
